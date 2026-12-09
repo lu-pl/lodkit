@@ -19,3 +19,12 @@ class TripleChain(itertools.chain[Triple], _ToGraphMixin):
 
     def chain(self, *others: Iterable[Triple]) -> Self:
         return self.__class__(self, *others)
+
+    def chain_from_iterable(self, others: Iterable[Iterable[Triple]]) -> Self:
+        """Fluent counterpart of itertools.chain.from_iterable.
+
+        Note that, unlike the inherited from_iterable classmethod,
+        this method prepends the current chain to others.
+        Like from_iterable, others is evaluated lazily.
+        """
+        return self.__class__(self, itertools.chain.from_iterable(others))
