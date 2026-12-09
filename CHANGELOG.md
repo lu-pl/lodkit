@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/lu-pl/lodkit/compare/v0.7.1...v0.8.0) (2026-12-09)
+
+
+### Features
+
+* **TripleChain:** add fluent `chain_from_iterable` method ([cfb524b](https://github.com/lu-pl/lodkit/commit/cfb524ba7d8ca3c150b73b681cda6fc2ec8c836f))
+
+
+### Documentation
+
+* **TripleChain:** add docs section for `chain_from_iterable` method ([4d7eaeb](https://github.com/lu-pl/lodkit/commit/4d7eaeb60ae2058e6d7810841315354f2aaa0f64))
+
 ## [0.7.0](https://github.com/lu-pl/lodkit/compare/v0.6.0...v0.7.0) (2026-10-19)
 
 
