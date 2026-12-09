@@ -354,6 +354,71 @@ ex:s ex:p ex:o,
     ex:p3 ex:o .
 ```
 
+### Chaining from an Iterable
+
+`TripleChain.chain_from_iterable` is the fluent counterpart of `itertools.chain.from_iterable`: It takes a single iterable of triple iterables and chains its members onto the current `TripleChain`. Like `itertools.chain.from_iterable`, the iterable argument is evaluated lazily, so it can be a generator or even infinite.
+
+This is useful for mapping triple constructors over collections of entities: Instead of unpacking, e.g. `TripleChain(*map(person_triples, persons))`, which runs the entire `map` eagerly, `chain_from_iterable` only constructs each triple iterable once the chain reaches it.
+
+> Note that `TripleChain` also inherits the `from_iterable` classmethod from `itertools.chain`; calling `from_iterable` on a `TripleChain` instance ignores the instance and constructs a new chain from the argument only. Use `chain_from_iterable` to extend an existing chain.
+
+```python
+from lodkit import TripleChain, ttl
+from rdflib import Graph, Namespace
+from rdflib.namespace import DCTERMS, RDF, RDFS, VOID
+
+ex = Namespace("https://example.com/")
+
+persons: list[str] = ["Ada", "Charles"]
+places: list[str] = ["London"]
+
+
+def person_triples(name: str) -> ttl:
+    return ttl(ex[name], (RDF.type, ex.Person), (RDFS.label, name))
+
+
+def place_triples(name: str) -> ttl:
+    return ttl(ex[name], (RDF.type, ex.Place), (RDFS.label, name))
+
+
+dataset_description = ttl(
+    ex.dataset,
+    (RDF.type, VOID.Dataset),
+    (DCTERMS.title, "Prosopographical Dataset"),
+)
+
+triple_chain = (
+    TripleChain(dataset_description)
+    .chain_from_iterable(map(person_triples, persons))
+    .chain_from_iterable(map(place_triples, places))
+)
+
+ex_graph = Graph()
+ex_graph.bind("ex", ex)
+
+graph: Graph = triple_chain.to_graph(graph=ex_graph)
+print(graph.serialize())
+```
+
+```ttl
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ex: <https://example.com/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix void: <http://rdfs.org/ns/void#> .
+
+ex:Ada a ex:Person ;
+    rdfs:label "Ada" .
+
+ex:Charles a ex:Person ;
+    rdfs:label "Charles" .
+
+ex:London a ex:Place ;
+    rdfs:label "London" .
+
+ex:dataset a void:Dataset ;
+    dcterms:title "Prosopographical Dataset" .
+```
+
 
 ## RDF Importer
 
